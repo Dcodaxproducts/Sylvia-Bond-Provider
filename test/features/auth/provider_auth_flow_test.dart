@@ -173,12 +173,14 @@ void main() {
     expect(find.text('delivery_only'), findsOneWidget);
     expect(find.text('automatic_order_acceptance'), findsOneWidget);
 
+    await _tapText(tester, 'both_methods');
     await _tapText(tester, 'create_account');
     expect(authService.registerRequests, hasLength(1));
     expect(authService.registerRequests.single.email, 'provider@example.com');
     expect(authService.registerRequests.single.businessName, 'Global Logistics Solutions');
     expect(authService.registerRequests.single.businessCategoryId, 'category-1');
     expect(authService.registerRequests.single.businessAddress, '21 Market Street');
+    expect(authService.registerRequests.single.fulfillmentMethods, <String>['PICKUP', 'DELIVERY']);
     expect(find.text('dashboard_greeting'), findsOneWidget);
     expect(find.text('operational_summary'), findsOneWidget);
   });

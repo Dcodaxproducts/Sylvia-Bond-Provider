@@ -53,9 +53,9 @@ class SignupFormState {
 
   List<String> get _fulfillmentMethods {
     return switch (selectedFulfillment.value) {
-      'pickup_only' => const <String>['pickup'],
-      'both_methods' => const <String>['pickup', 'delivery'],
-      _ => const <String>['delivery'],
+      'pickup_only' => const <String>['PICKUP'],
+      'both_methods' => const <String>['PICKUP', 'DELIVERY'],
+      _ => const <String>['DELIVERY'],
     };
   }
 }
