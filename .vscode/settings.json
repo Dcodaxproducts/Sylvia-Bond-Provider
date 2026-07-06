@@ -1,0 +1,18 @@
+{
+  "dart.flutterSdkPath": ".fvm/versions/3.41.9",
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "dart.lineLength": 110,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "always",
+    "source.fixAll": "always",
+    "source.fixAll.yaml": "always"
+  },
+  "chat.mcp.serverSampling": {
+    "startup_repo/.vscode/mcp.json: Figma": {
+      "allowedModels": [
+        "copilot/auto"
+      ]
+    }
+  },
+  "postman.settings.dotenv-detection-notification-visibility": false
+}

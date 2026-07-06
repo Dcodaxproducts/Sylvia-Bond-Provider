@@ -1,0 +1,34 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    invalid_annotation_target: ignore
+    deprecated_member_use: ignore
+  language:
+    strict-raw-types: true
+
+linter:
+  rules:
+    # Error prevention
+    - avoid_dynamic_calls
+    - cancel_subscriptions
+    - close_sinks
+    - no_duplicate_case_values
+    - prefer_void_to_null
+    - unnecessary_null_checks
+
+    # Style
+    - avoid_empty_else
+    - avoid_unnecessary_containers
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_fields
+    - prefer_final_locals
+    - prefer_if_null_operators
+    - prefer_null_aware_operators
+    - prefer_single_quotes
+    - sized_box_for_whitespace
+    - sort_child_properties_last
+    - unnecessary_const
+    - unnecessary_new
+    - use_key_in_widget_constructors

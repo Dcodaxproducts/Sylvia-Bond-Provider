@@ -1,0 +1,82 @@
+name: sylvia_bond_provider
+description: "Sylvia Bond provider app."
+project_type: sylvia_bond_provider
+
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get: ^4.7.3
+  intl: ^0.20.2
+  http: ^1.6.0
+  iconsax: ^0.0.8
+  url_launcher: ^6.3.2
+  connectivity_plus: ^7.0.0
+  flutter_screenutil: ^5.9.3
+  shared_preferences: ^2.5.4
+  cached_network_image: ^3.4.1
+  flutter_smart_dialog: ^4.9.8+9
+  table_calendar: ^3.2.0
+  toastification: ^3.2.0
+  pinput: ^6.0.2
+  skeletonizer: ^2.1.3
+  image_picker: ^1.2.2
+
+  # # Firebase
+  # firebase_core: ^4.4.0
+  # firebase_messaging: ^16.1.1
+  # firebase_analytics: ^12.1.1
+  # firebase_crashlytics: ^5.0.7
+  # flutter_local_notifications: ^20.0.0
+  
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.2
+  url_launcher_platform_interface: ^2.3.2
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png"
+  
+
+# The following section is specific to Flutter packages.
+flutter:
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - assets/
+    - assets/icons/
+    - assets/images/
+    - assets/languages/
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/100.ttf
+          weight: 100
+        - asset: assets/fonts/200.ttf
+          weight: 200
+        - asset: assets/fonts/300.ttf
+          weight: 300
+        - asset: assets/fonts/400.ttf
+          weight: 400
+        - asset: assets/fonts/500.ttf
+          weight: 500
+        - asset: assets/fonts/600.ttf
+          weight: 600
+        - asset: assets/fonts/700.ttf
+          weight: 700
+        - asset: assets/fonts/800.ttf
+          weight: 800
+        - asset: assets/fonts/900.ttf
+          weight: 900

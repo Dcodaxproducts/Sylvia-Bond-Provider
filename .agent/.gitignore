@@ -1,0 +1,8 @@
+# CRG graph data (regenerated, project-specific)
+.code-review-graph/
+
+# Sync backup
+.brain-backup/
+
+# Handoff archives
+memory/handoffs/archive/
