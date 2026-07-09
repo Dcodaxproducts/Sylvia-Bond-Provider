@@ -55,3 +55,32 @@
 - Ratings and Chat are separate feature/API slices. Settings still needs a visible split: rename the combined Ratings & Chat tile to Ratings, then add a separate Chat tile that opens a chat thread list/entry screen.
 - History filters are wired: order-history status/search/date/sort filters call the order history query path, and analytics range chips call performance/revenue range queries. Refund Requests now has its own feature slice with list, summary, detail, reject reasons, and approve/reject actions.
 - Support live verification completed on 2026-07-04 after backend login recovered. The approved Gmail provider reused existing support thread `cmr4lhtor001s0n4b0s0fbma1`, sent a provider message, re-fetched it from messages, and reopen selection chose the same thread.
+
+## Provider API Contract Refresh
+**Started:** 2026-07-09
+**Status:** Planned
+**Scope:** Align the app with backend Swagger updates: category lookup route migration, provider register DTO changes, business-info PATCH field removals, and new provider documents APIs.
+
+### Steps
+- [x] Verify updated Swagger and live lookup route behavior.
+- [x] Identify affected endpoints, DTOs, screens, feature layers, and tests.
+- [x] Create detailed implementation plan.
+- [x] Create simple-first execution checklist.
+- [ ] Phase 1: Category lookup route migration.
+- [ ] Phase 2: Live access check for gift categories.
+- [ ] Phase 3: Provider register DTO refresh.
+- [ ] Phase 4: Business Info PATCH cleanup.
+- [ ] Phase 5: Provider Documents API layer.
+- [ ] Phase 6: Document upload support.
+- [ ] Phase 7: Provider Documents UI and Settings route.
+- [ ] Phase 8: Docs, handoff, full verification.
+
+### Notes
+- Plan: `docs/superpowers/plans/2026-07-09-provider-api-contract-refresh.md`.
+- Checklist: `.agent/plan/checklists/provider-api-contract-refresh-20260709.md`.
+- `/api/v1/provider-business-categories/lookup` and `/api/v1/gift-categories/lookup` now return 404.
+- Provider business category dropdowns should use `/api/v1/provider-business-categories?lookup=true`.
+- Gift category dropdown access requires provider-token verification because Swagger marks gift categories as admin-protected.
+- Provider register now requires `firstName` and `lastName`; `name` and `autoAcceptOrders` are no longer in the DTO.
+- Business Info PATCH no longer accepts `serviceArea`, `headquarters`, `website`, `storeAddress`, `businessHours`, or `autoAcceptOrders`.
+- New documents feature should own provider document APIs; Settings should only route to it.
