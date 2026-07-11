@@ -103,13 +103,7 @@ class BusinessInfoModel {
       email: email,
       phone: phone,
       businessAddress: businessAddress,
-      serviceArea: serviceArea,
-      headquarters: headquarters,
-      website: website,
-      storeAddress: storeAddress,
-      businessHours: businessHours,
       fulfillmentMethods: fulfillmentMethods,
-      autoAcceptOrders: autoAcceptOrders,
     );
   }
 

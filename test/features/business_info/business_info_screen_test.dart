@@ -1,12 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:toastification/toastification.dart';
-import 'package:sylvia_bond_provider/core/design/colors.dart';
-import 'package:sylvia_bond_provider/core/theme/src/input_decoration_theme.dart';
 import 'package:sylvia_bond_provider/features/auth/data/model/models.dart';
 import 'package:sylvia_bond_provider/features/auth/domain/service/auth_service.dart';
 import 'package:sylvia_bond_provider/features/auth/presentation/controller/auth_controller.dart';
@@ -45,7 +41,7 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('business info screen edits full provider profile and submits changed values', (
+  testWidgets('business info screen edits and submits only supported provider fields', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -61,9 +57,14 @@ void main() {
     expect(find.byKey(const ValueKey<String>('business_info_form')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('business_name_field')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('business_category_dropdown')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('store_address_section')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('business_hours_section')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('business_address_field')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('fulfillment_methods_section')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('website_field')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('service_area_field')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('headquarters_field')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('store_address_section')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('business_hours_section')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('auto_accept_orders_switch')), findsNothing);
 
     await tester.enterText(find.byKey(const ValueKey<String>('business_name_field')), 'Updated QA Store');
     await tester.enterText(find.byKey(const ValueKey<String>('legal_name_field')), 'Updated QA LLC');
@@ -81,33 +82,19 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey<String>('store_line1_field')),
+      find.byKey(const ValueKey<String>('business_address_field')),
       320,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.enterText(find.byKey(const ValueKey<String>('store_line1_field')), '99 Market Street');
-    await tester.enterText(find.byKey(const ValueKey<String>('store_city_field')), 'Lahore');
-    await tester.enterText(find.byKey(const ValueKey<String>('store_country_field')), 'PK');
-
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey<String>('business_hour_monday_open_field')),
-      360,
-      scrollable: find.byType(Scrollable).first,
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('business_address_field')),
+      '99 Market Street, Lahore',
     );
-    await tester.enterText(find.byKey(const ValueKey<String>('business_hour_monday_open_field')), '10:00');
-    await tester.enterText(find.byKey(const ValueKey<String>('business_hour_monday_close_field')), '19:30');
 
     final InkWell deliveryMethod = tester.widget<InkWell>(
       find.byKey(const ValueKey<String>('fulfillment_method_DELIVERY')),
     );
     deliveryMethod.onTap!();
-    final Switch autoAcceptSwitch = tester.widget<Switch>(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('auto_accept_orders_switch')),
-        matching: find.byType(Switch),
-      ),
-    );
-    autoAcceptSwitch.onChanged!(true);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey<String>('business_info_save_button')));
@@ -131,39 +118,8 @@ void main() {
     expect(request.businessCategoryId, 'category-2');
     expect(request.email, 'ops@example.com');
     expect(request.phone, '+15550109999');
-    expect(request.storeAddress?.line1, '99 Market Street');
-    expect(request.storeAddress?.city, 'Lahore');
-    expect(request.storeAddress?.country, 'PK');
-    expect(request.businessHours?.first.openTime, '10:00');
-    expect(request.businessHours?.first.closeTime, '19:30');
+    expect(request.businessAddress, '99 Market Street, Lahore');
     expect(request.fulfillmentMethods, <String>['PICKUP']);
-    expect(request.autoAcceptOrders, isTrue);
-  });
-
-  testWidgets('business hours use neutral disabled fields without inner borders', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(375, 812),
-        builder: (BuildContext context, Widget? child) {
-          return const ToastificationWrapper(child: GetMaterialApp(home: BusinessInfoScreen()));
-        },
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final TextFormField disabledTimeField = tester.widget<TextFormField>(
-      find.byKey(const ValueKey<String>('business_hour_tuesday_open_field')),
-    );
-    final String textFieldSource = File('lib/core/widgets/textfield.dart').readAsStringSync();
-    final OutlineInputBorder disabledThemeBorder =
-        inputDecorationTheme(lightColors).disabledBorder! as OutlineInputBorder;
-
-    expect(disabledTimeField.enabled, isFalse);
-    expect(textFieldSource, contains('disabledBorder: InputBorder.none'));
-    expect(disabledThemeBorder.borderSide.color, lightColors.divider);
-    expect(disabledThemeBorder.borderSide.color, isNot(AppColors.primary));
   });
 }
 
@@ -211,10 +167,8 @@ class _RecordingBusinessInfoService implements BusinessInfoService {
       businessCategoryId: request.businessCategoryId,
       email: request.email,
       phone: request.phone,
-      storeAddress: request.storeAddress,
-      businessHours: request.businessHours,
+      businessAddress: request.businessAddress,
       fulfillmentMethods: request.fulfillmentMethods,
-      autoAcceptOrders: request.autoAcceptOrders,
     );
   }
 }

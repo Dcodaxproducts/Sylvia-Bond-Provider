@@ -3,7 +3,6 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:sylvia_bond_provider/features/splash/presentation/view/splash_screen.dart';
 import 'package:sylvia_bond_provider/imports.dart';
 import 'package:toastification/toastification.dart';
-
 import 'core/helper/get_di.dart' as di;
 import 'core/theme/dark_theme.dart';
 import 'core/theme/design_helper.dart';

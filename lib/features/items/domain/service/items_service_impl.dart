@@ -34,7 +34,7 @@ class ItemsServiceImpl implements ItemsService {
 
   @override
   Future<List<ItemCategoryModel>> getGiftCategories() async {
-    final ApiResult<Response> result = await itemsRepo.getGiftCategories(<String, String>{'limit': '50'});
+    final ApiResult<Response> result = await itemsRepo.getGiftCategories(<String, String>{'lookup': 'true'});
     if (result case Success(data: final Response response)) {
       return _listFromResponse(response.body)
           .map((Map<String, dynamic> item) => ItemCategoryModel.fromJson(item))

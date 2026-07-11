@@ -131,9 +131,9 @@ Current verification:
 
 1. User opens Signup from Login.
 2. Signup is one route with fixed progress/header and a scrollable step body.
-3. Step 1 validates account fields: provider name, email, contact number, password.
+3. Step 1 validates account fields: first name, last name, email, contact number, and password.
 4. Step 2 validates business fields: business name, API-loaded business category, and business address; tax ID remains optional.
-5. Step 3 collects fulfillment and automatic-order-acceptance preferences.
+5. Step 3 collects supported fulfillment preferences (`PICKUP` and/or `DELIVERY`).
 6. Final Create Account builds `RegisterRequestModel` with the selected category id.
 7. `AuthController.register(request)` calls `AuthService.register`.
 8. `AuthService.register` serializes the request and calls `AuthRepo.register`.
@@ -156,9 +156,10 @@ Edge cases:
 Current verification:
 
 - `RegisterScreen` owns `SignupFormState`, validates current step, and calls `AuthController.register` before navigation.
-- `CategoryController.loadBusinessCategories()` calls `CategoryService.getBusinessCategories()` for `GET /api/v1/provider-business-categories/lookup`.
+- `CategoryController.loadBusinessCategories()` calls `CategoryService.getBusinessCategories()` for `GET /api/v1/provider-business-categories?lookup=true`.
 - `SignupCategoryDropdown` is a real `DropdownButtonFormField` backed by `CategoryController` category state.
-- `SignupFormState` owns form keys/controllers/notifiers and builds `RegisterRequestModel` with the selected category id.
+- `SignupFormState` owns form keys/controllers/notifiers and builds `RegisterRequestModel` with required `firstName`, `lastName`, and the selected category id.
+- The register request does not serialize the removed legacy `name` or `autoAcceptOrders` fields.
 - `auth_api_integration_test.dart` verifies provider signup location serializes with Swagger `lat` / `lng` keys.
 - `category_api_integration_test.dart` verifies category repo/service/controller behavior.
 - `provider_auth_flow_test.dart` verifies signup records a real register request with category id before dashboard navigation.

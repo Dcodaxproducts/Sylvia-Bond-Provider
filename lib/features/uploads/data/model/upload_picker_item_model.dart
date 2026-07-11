@@ -25,6 +25,8 @@ class UploadPickerItemModel {
 
   bool get isFailed => status == UploadPickerItemStatus.failed;
 
+  bool get isImage => contentType.toLowerCase().startsWith('image/');
+
   UploadPickerItemModel copyWith({UploadPickerItemStatus? status, String? publicUrl, String? errorKey}) {
     return UploadPickerItemModel(
       id: id,

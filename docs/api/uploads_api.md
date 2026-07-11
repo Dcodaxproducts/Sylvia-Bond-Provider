@@ -1,6 +1,6 @@
 # Uploads API Contract
 
-Updated: 2026-06-30
+Updated: 2026-07-11
 
 The Uploads feature owns shared file upload infrastructure:
 
@@ -27,21 +27,26 @@ Repositories stay data-source only. Services run the upload use case:
 
 ## Reusable Picker
 
-`UploadPicker` is a reusable presentation widget for item/chat/support media.
+`UploadPicker` is a reusable presentation widget for image media and provider documents.
 
 Responsibilities:
 
-- Widget owns `ImagePicker` and platform UI picking.
+- Widget owns platform picker APIs: `ImagePicker` for image folders and `FilePicker` for
+  `UploadFolder.providerDocuments`.
 - Controller owns plain selected-item/upload state.
 - Controller exposes uploaded public URLs through `uploadedUrlsFor(pickerId)`.
 - Widget emits uploaded public URLs through `onChanged`.
 - Feature screens serialize those URLs into their own request models.
+- Provider documents accept PDF, DOC, DOCX, JPG, JPEG, and PNG.
+- Non-image previews show a document icon, file name, and content type instead of trying to render bytes as
+  an image.
 
-Current picker supports image media through `image_picker`. Document/file attachments need a follow-up package/UX decision before support documents are exposed.
+Chat/support attachment controls remain hidden until their request flows consume emitted upload URLs.
 
 ## Failure Behavior
 
-- Failed upload items remain visible with `media_upload_failed`.
+- Failed image items remain visible with `media_upload_failed`.
+- Failed provider document items remain visible with `document_upload_failed`.
 - Successful items keep their final `publicUrl`.
 - Max-count rules stop extra uploads before the service call.
 

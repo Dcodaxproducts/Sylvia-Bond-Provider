@@ -15,10 +15,12 @@ import 'package:sylvia_bond_provider/features/auth/domain/service/auth_service_i
 
 void main() {
   group('auth API integration contracts', () {
-    test('provider register request serializes location with Swagger lat/lng keys', () {
+    test('provider register request serializes the current Swagger DTO', () {
       const RegisterRequestModel request = RegisterRequestModel(
         email: 'provider@example.com',
         password: 'Password123',
+        firstName: 'Shafique',
+        lastName: 'Khan',
         businessName: 'Global Logistics',
         businessCategoryId: 'category-1',
         businessAddress: '12 Main Street',
@@ -28,6 +30,10 @@ void main() {
       final Map<String, dynamic> json = request.toJson();
       final Map<String, dynamic> location = json['location'] as Map<String, dynamic>;
 
+      expect(json['firstName'], 'Shafique');
+      expect(json['lastName'], 'Khan');
+      expect(json.containsKey('name'), isFalse);
+      expect(json.containsKey('autoAcceptOrders'), isFalse);
       expect(location, <String, dynamic>{'lat': 31.5, 'lng': 74.3});
       expect(location.containsKey('latitude'), isFalse);
       expect(location.containsKey('longitude'), isFalse);

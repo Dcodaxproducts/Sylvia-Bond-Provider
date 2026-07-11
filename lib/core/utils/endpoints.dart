@@ -40,8 +40,12 @@ class Endpoints {
   static const String providerInventory = 'api/v1/provider/inventory';
   static const String providerInventoryStats = 'api/v1/provider/inventory/stats';
   static const String providerInventoryLookup = 'api/v1/provider/inventory/lookup';
-  static const String providerBusinessCategoriesLookup = 'api/v1/provider-business-categories/lookup';
-  static const String giftCategoriesLookup = 'api/v1/gift-categories/lookup';
+  static const String providerBusinessCategories = 'api/v1/provider-business-categories';
+  static const String giftCategories = 'api/v1/gift-categories';
+
+  // Provider documents
+  static const String providerDocuments = 'api/v1/provider/documents';
+  static const String providerDocumentsMy = 'api/v1/provider/documents/my';
 
   // Provider offers
   static const String providerOffers = 'api/v1/provider/offers';

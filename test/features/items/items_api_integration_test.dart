@@ -22,7 +22,7 @@ void main() {
       final ItemsRepo repo = ItemsRepoImpl(apiClient: apiClient);
 
       await repo.getInventory(<String, String>{'limit': '20', 'status': 'ACTIVE'});
-      await repo.getGiftCategories(<String, String>{'limit': '50'});
+      await repo.getGiftCategories(<String, String>{'lookup': 'true'});
       await repo.getStats();
       await repo.getInventoryLookup();
       await repo.getInventoryItem('gift-1');
@@ -41,7 +41,7 @@ void main() {
 
       expect(apiClient.getRequests, <_GetRequest>[
         const _GetRequest(Endpoints.providerInventory, <String, String>{'limit': '20', 'status': 'ACTIVE'}),
-        const _GetRequest(Endpoints.giftCategoriesLookup, <String, String>{'limit': '50'}),
+        const _GetRequest(Endpoints.giftCategories, <String, String>{'lookup': 'true'}),
         const _GetRequest(Endpoints.providerInventoryStats, null),
         const _GetRequest(Endpoints.providerInventoryLookup, null),
         const _GetRequest('${Endpoints.providerInventory}/gift-1', null),
@@ -337,7 +337,7 @@ void main() {
         ),
       );
 
-      expect(repo.categoryQueries.single, <String, String>{'limit': '50'});
+      expect(repo.categoryQueries.single, <String, String>{'lookup': 'true'});
       expect(categories.single.id, 'cat-1');
       expect(categories.single.name, 'Perfumes');
       expect(repo.createBodies.single, <String, dynamic>{

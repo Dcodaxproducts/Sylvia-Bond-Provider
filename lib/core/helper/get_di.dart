@@ -7,6 +7,7 @@ import 'package:sylvia_bond_provider/features/business_info/domain/binding/busin
 import 'package:sylvia_bond_provider/features/categories/domain/binding/category_binding.dart';
 import 'package:sylvia_bond_provider/features/chat/domain/binding/chat_binding.dart';
 import 'package:sylvia_bond_provider/features/dashboard/domain/binding/dashboard_binding.dart';
+import 'package:sylvia_bond_provider/features/documents/domain/binding/documents_binding.dart';
 import 'package:sylvia_bond_provider/features/history/domain/binding/history_binding.dart';
 import 'package:sylvia_bond_provider/features/home/domain/binding/home_binding.dart';
 import 'package:sylvia_bond_provider/features/items/domain/binding/items_binding.dart';
@@ -48,6 +49,7 @@ Future<Map<String, Map<String, String>>> init() async {
     UploadsBinding(),
     ProfileBinding(),
     BusinessInfoBinding(),
+    DocumentsBinding(),
     NotificationsBinding(),
     HomeBinding(),
     ItemsBinding(),

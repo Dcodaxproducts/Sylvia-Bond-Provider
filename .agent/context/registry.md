@@ -21,14 +21,14 @@
 - `AuthFooterLink` — `lib/features/auth/presentation/widgets/shared/auth_footer_link.dart`
 - `SocialLogin` — `lib/features/auth/presentation/widgets/shared/social_login.dart`; visible social buttons show `social_login_unavailable` until OAuth/backend exchange exists, instead of using no-op handlers.
 - `LoginScreen` — Provider sign-in screen; owns form key/text controllers, calls `AuthController.login`, then routes to dashboard on successful session.
-- `RegisterScreen` — Provider 3-step sign-up wizard with AppBar, fixed progress header, scrollable step body only, widget-owned `SignupFormState`, API-backed category dropdown, and final submit through `AuthController.register` before routing to dashboard.
+- `RegisterScreen` — Provider 3-step sign-up wizard with AppBar, fixed progress header, scrollable step body only, widget-owned `SignupFormState`, required first/last name inputs, API-backed category dropdown, and final submit through `AuthController.register` before routing to dashboard.
 - `SignupProgress` — `lib/features/auth/presentation/widgets/signup/signup_progress.dart`
 - `SignupAccountStep` — `lib/features/auth/presentation/widgets/signup/signup_account_step.dart`
 - `SignupBusinessStep` — `lib/features/auth/presentation/widgets/signup/signup_business_step.dart`
 - `SignupFulfillmentStep` — `lib/features/auth/presentation/widgets/signup/signup_fulfillment_step.dart`
 - `SignupStepBody` — `lib/features/auth/presentation/widgets/signup/signup_step_body.dart`
 - `SignupBottomActions` — `lib/features/auth/presentation/widgets/signup/signup_bottom_actions.dart`
-- `SignupFormState` — `lib/features/auth/presentation/widgets/signup/signup_form_state.dart`; presentation-only holder for signup form keys/controllers/notifiers, disposed by `RegisterScreen`.
+- `SignupFormState` — `lib/features/auth/presentation/widgets/signup/signup_form_state.dart`; presentation-only holder for signup form keys, first/last name and provider field controllers, and fulfillment notifier, disposed by `RegisterScreen`. It does not own the unsupported automatic-order-acceptance state.
 - `SignupCategoryDropdown` — `lib/features/auth/presentation/widgets/signup/signup_category_dropdown.dart`; real dropdown backed by `CategoryController`, not a read-only placeholder field.
 - `SignupInfoCard` — `lib/features/auth/presentation/widgets/signup/signup_info_card.dart`
 - `FulfillmentOptionCard` — `lib/features/auth/presentation/widgets/signup/fulfillment_option_card.dart`
@@ -43,8 +43,8 @@
 ## Categories
 
 - `BusinessCategoryModel` / `BusinessCategoryQueryModel` — Focused category lookup models in `lib/features/categories/data/model/`.
-- `CategoryRepo` / `CategoryRepoImpl` — API-only repository in `lib/features/categories/data/repository/`; owns public `GET /api/v1/provider-business-categories/lookup`.
-- `CategoryService` / `CategoryServiceImpl` — Domain service in `lib/features/categories/domain/service/`; parses provider business category lookup responses.
+- `CategoryRepo` / `CategoryRepoImpl` — API-only repository in `lib/features/categories/data/repository/`; owns public `GET /api/v1/provider-business-categories?lookup=true`.
+- `CategoryService` / `CategoryServiceImpl` — Domain service in `lib/features/categories/domain/service/`; sends the lookup query and parses provider business category lookup responses.
 - `CategoryController` — `lib/features/categories/presentation/controller/category_controller.dart`; owns category loading, selected business category, and selected category id for signup UI.
 - `CategoryBinding` — `lib/features/categories/domain/binding/category_binding.dart`; registered in `core/helper/get_di.dart` before `AuthBinding`.
 - `CategoryApiIntegrationTest` — `test/features/categories/category_api_integration_test.dart`; locks lookup endpoint usage, service parsing, and controller selected category state.
@@ -54,6 +54,7 @@
 ### Provider API Research
 
 - `docs/api/provider_api_research.md` — Swagger-derived provider API map and integration order for auth/session, dashboard/home, items, offers, orders/history, settings/business info, payouts, ratings/reviews, and future refunds.
+- `docs/api/provider_api_contract_2026_07_09.md` — Backend contract refresh and live category lookup verification. Business category lookup works publicly; gift category lookup returns HTTP 403 for an approved provider and blocks Add/Edit Item category selection.
 - `docs/api/provider_test_account.md` — Reusable QA provider credentials and live API verification notes. Current status: generated `@dcodax.net` account is email-unverified because backend mail service is unavailable; Gmail QA account is email-verified, Super Admin approved, and can fetch provider dashboard.
 - `ApiErrorParser` — `lib/core/api/error.dart`; supports backend top-level/nested string messages, list-shaped validation messages, error codes, and `user_verified` parsing for email-verification login failures. `ApiClientImpl` uses parsed invalid-bearer 401 responses to invoke the global unauthorized handler once per token.
 - `EnumMetadataArchitectureTest` — `test/features/enum_metadata_architecture_test.dart`; locks feature enum metadata to enhanced-enum constructor fields and rejects `switch (this)` metadata getters.
@@ -98,8 +99,8 @@
 - `InventoryItemModel` — `lib/features/items/data/model/inventory_item_model.dart`; parses backend inventory rows and keeps UI image/accent fallback fields for current cards.
 - `InventoryListModel` / `InventoryQueryModel` / `InventoryStatsModel` — Focused API models in `lib/features/items/data/model/`.
 - `models.dart` — Items model barrel only; concrete model classes stay in focused files.
-- `ItemsRepo` / `ItemsRepoImpl` — API-only repository in `lib/features/items/data/repository/`; calls provider inventory list, stats, lookup, detail, item PATCH, and delete endpoints with primitive/map inputs and returns `ApiResult<Response>`.
-- `ItemsService` / `ItemsServiceImpl` — Domain service in `lib/features/items/domain/service/`; parses inventory envelopes into plain models, returns empty list/stats/lookup state on API failure, builds status/isAvailable PATCH bodies, and returns bool for delete success.
+- `ItemsRepo` / `ItemsRepoImpl` — API-only repository in `lib/features/items/data/repository/`; calls provider inventory list, stats, lookup, detail, item PATCH/delete, and `GET /api/v1/gift-categories?lookup=true` with primitive/map inputs and returns `ApiResult<Response>`.
+- `ItemsService` / `ItemsServiceImpl` — Domain service in `lib/features/items/domain/service/`; sends the gift-category lookup query, parses inventory/category envelopes into plain models, returns empty list/stats/lookup state on API failure, builds status/isAvailable PATCH bodies, and returns bool for delete success. Live provider-role access to gift categories is currently blocked by backend HTTP 403.
 - `ItemsController` — `lib/features/items/presentation/controller/items_controller.dart`; owns plain feature state: loading, stats, loaded inventory items, lookup items, selected item detail, search/filter state, availability updates, and local delete removal.
 - `ItemsBinding` — `lib/features/items/domain/binding/items_binding.dart`; registers repo, service, and controller; registered in `core/helper/get_di.dart`.
 - `ItemsScreen` — Items tab inventory body with `PrimaryFAB`; pushes `AddItemScreen` through `AppNav.push`.
@@ -213,26 +214,43 @@
 
 ### Uploads
 
-- `UploadFolder` — Enhanced enum in `lib/features/uploads/data/enum/upload_folder.dart`; owns backend folder values such as `provider-avatars`, `provider-logos`, `provider-covers`, `provider-documents`, `provider-item-images`, and chat/support attachments.
+- `UploadFolder` — Enhanced enum in `lib/features/uploads/data/enum/upload_folder.dart`; owns backend folder values plus picker mode, allowed extensions, add labels, failure labels, and limit labels. `providerDocuments` accepts PDF, DOC, DOCX, JPEG, and PNG; image folders retain their existing image-picker behavior.
 - `UploadPickerItemStatus` — Enhanced enum in `lib/features/uploads/data/enum/upload_picker_item_status.dart`; owns picker upload state labels.
 - `UploadFileModel`, `UploadPickerItemModel`, `PresignedUploadModel`, `UploadResultModel` — Focused upload models in `lib/features/uploads/data/model/`; `models.dart` is the only barrel.
 - `UploadsRepo` / `UploadsRepoImpl` — Data-source repository for presigned upload creation, raw bytes PUT to the presigned URL, and upload completion.
 - `UploadsService` / `UploadsServiceImpl` — Domain service that runs create-presigned -> upload-bytes -> complete flow and returns `UploadResultModel?`.
 - `UploadsController` — Owns upload loading state, single-file avatar upload through `uploadFile`, and reusable picker state through picker ids, selected items, max-count checks, removals, and uploaded public URL getters.
-- `UploadPicker` — `lib/features/uploads/presentation/widgets/upload_picker.dart`; widget-owned `ImagePicker` media picker with previews, remove controls, max-count disabled state, failed upload display, and `onChanged` uploaded URL output for item/chat/support screens.
+- `UploadPicker` — `lib/features/uploads/presentation/widgets/upload_picker.dart`; widget-owned picker that uses `ImagePicker` for media folders and `file_picker` 11.0.2 for provider documents. It emits the same uploaded URL list after the shared presigned/raw-bytes/complete flow.
+- `UploadPickerAddButton` / `UploadPickerPreview` — Organized picker widgets in `lib/features/uploads/presentation/widgets/`; preserve image previews and render non-image documents with a document icon, file name, content type, loading, failure, and remove states.
 - `UploadsBinding` — Registered in `core/helper/get_di.dart` before `ProfileBinding`.
 - `UploadsApiIntegrationTest` / `UploadsPickerTest` — `test/features/uploads/uploads_api_integration_test.dart` and `test/features/uploads/uploads_picker_test.dart`; lock endpoint usage, raw bytes upload, service orchestration, controller loading state, picker architecture, controller picker state, and widget add/preview/remove/error behavior.
 - `docs/api/uploads_api.md` — Shared upload contract and picker boundary notes.
 
+### Documents
+
+- `DocumentStatus` — Enhanced enum in `lib/features/documents/data/enum/document_status.dart`; owns backend values plus stable label, semantic color, and icon metadata for `PENDING`, `APPROVED`, `REJECTED`, and unknown statuses.
+- `DocumentModel`, `DocumentSubmissionModel`, `SubmitDocumentRequestModel` — Focused provider document models in `lib/features/documents/data/model/`; `models.dart` is the only model barrel.
+- `DocumentsRepo` / `DocumentsRepoImpl` — API-only repository for document definitions, provider submissions, submit, and re-upload endpoints. Inputs are ids/maps and outputs are `ApiResult<Response>`.
+- `DocumentsService` / `DocumentsServiceImpl` — Parses document envelopes into plain models, serializes the submit request model, and serializes the single `fileUrl` update field without a one-field wrapper model.
+- `DocumentsController` — Owns definition/submission lists, first-load state, per-document submit state, and per-submission update state. `availableDocuments` merges definitions with provider submissions so unsubmitted definitions remain visible after the first upload. It does not auto-load when registered.
+- `DocumentsScreen` — Pushed route from the Settings `documents` item. It starts both document reads on route entry, renders an initial shimmer, empty/retry state, and a refreshable document list.
+- `DocumentCard` / `DocumentStatusBadge` — Outlined required/optional document cards with pending, approved, rejected, and unknown status metadata plus upload/re-upload actions.
+- `DocumentUploadSheet` — Static `.show()` sheet that owns picker state, uses `UploadPicker` with `UploadFolder.providerDocuments`, submits new documents or re-uploads existing submissions through `DocumentsController`, and clears picker state when closed.
+- `DocumentsBinding` — Registered lazily in `core/helper/get_di.dart`; API calls begin only when `DocumentsScreen` invokes `loadDocuments()`.
+- `DocumentsApiIntegrationTest` — `test/features/documents/documents_api_integration_test.dart`; locks all four endpoints, request serialization, parsing, controller state, and DI resolution.
+- `DocumentsScreenTest` — `test/features/documents/documents_screen_test.dart`; locks architecture ownership, merged definition state, shimmer, empty/retry state, all statuses, file selection, submit, and re-upload behavior.
+- `docs/api/provider_documents_api.md` — Provider document endpoint, upload, architecture ownership, UI-state, and verification contract.
+- Live verification on 2026-07-10: approved provider received HTTP 200 with two records from both `GET /api/v1/provider/documents` and `GET /api/v1/provider/documents/my`.
+
 ### Business Info
 
-- `BusinessInfoModel`, `BusinessInfoRequestModel`, `BusinessHourModel`, `StoreAddressModel` — Focused business info models in `lib/features/business_info/data/model/`.
-- `BusinessDay`, `FulfillmentMethod` — Enhanced enums for business-hours day labels/API values and supported fulfillment method metadata.
+- `BusinessInfoModel`, `BusinessInfoRequestModel`, `BusinessHourModel`, `StoreAddressModel` — Focused business info models in `lib/features/business_info/data/model/`. The response model tolerates legacy business-hours/store-address fields; the request model exposes only current Swagger PATCH fields.
+- `FulfillmentMethod` — Enhanced enum for supported fulfillment method metadata.
 - `BusinessInfoRepo` / `BusinessInfoRepoImpl` — API-only repository for `GET/PATCH /api/v1/provider/business-info`.
 - `BusinessInfoService` / `BusinessInfoServiceImpl` — Parses business-info envelopes and keeps response-only provider fields out of update bodies.
 - `BusinessInfoController` — Owns business-info loading/saving state.
-- `BusinessInfoScreen` / `BusinessInfoForm` — Pushed business-info route and full provider-profile form under `features/business_info/presentation/`; save confirms re-approval impact, then clears local auth session and routes to Login after successful PATCH.
-- `BusinessCategoryDropdown`, `StoreAddressFields`, `BusinessHoursEditor`, `FulfillmentMethodsSelector` — Business Info form sections; category lookup composes `CategoryController` in presentation only.
+- `BusinessInfoScreen` / `BusinessInfoForm` — Pushed business-info route and provider form for current PATCH fields only; save confirms re-approval impact, then clears local auth session and routes to Login after successful PATCH.
+- `BusinessCategoryDropdown`, `FulfillmentMethodsSelector` — Supported Business Info form sections; category lookup composes `CategoryController` in presentation only. Unsupported Store Address, Business Hours, Website, Service Area, Headquarters, and Automatic Acceptance controls were removed.
 - `BusinessInfoBinding` — Registered in `core/helper/get_di.dart` before `SettingsBinding`.
 
 ### Notifications

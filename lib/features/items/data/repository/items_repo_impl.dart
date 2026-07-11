@@ -16,7 +16,7 @@ class ItemsRepoImpl implements ItemsRepo {
 
   @override
   Future<ApiResult<Response>> getGiftCategories(Map<String, String> queryParams) async {
-    return await apiClient.get(Endpoints.giftCategoriesLookup, queryParams: queryParams);
+    return await apiClient.get(Endpoints.giftCategories, queryParams: queryParams);
   }
 
   @override

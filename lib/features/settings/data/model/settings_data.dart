@@ -38,6 +38,12 @@ class SettingsStaticData {
             subtitleKey: 'update_your_details',
             icon: Iconsax.briefcase,
           ),
+          ItemModel(
+            id: 'documents',
+            titleKey: 'provider_documents',
+            subtitleKey: 'provider_documents_subtitle',
+            icon: Iconsax.document_text,
+          ),
         ],
       ),
       SectionModel(

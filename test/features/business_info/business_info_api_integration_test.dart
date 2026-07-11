@@ -45,11 +45,7 @@ void main() {
           email: 'shafiquecbl@gmail.com',
           phone: '+15550109237',
           businessAddress: '12 Test Market Street, Lahore',
-          serviceArea: 'Lahore',
-          headquarters: '31.5204,74.3587',
-          website: 'https://www.sylviabond.com',
           fulfillmentMethods: <String>['PICKUP', 'DELIVERY'],
-          autoAcceptOrders: false,
         ),
       );
 
@@ -57,11 +53,21 @@ void main() {
       expect(businessInfo.categoryKey, 'Gift Supplier');
       expect(businessInfo.businessCategoryId, 'category-1');
       expect(businessInfo.fulfillmentMethods, <String>['PICKUP', 'DELIVERY']);
+      expect(businessInfo.headquarters, '31.5204,74.3587');
+      expect(businessInfo.storeAddress.line1, '12 Test Market Street, Lahore');
+      expect(businessInfo.autoAcceptOrders, isFalse);
       expect(businessInfo.approvalStatus, '');
       expect(businessInfo.status, '');
-      expect(repo.businessInfoBodies.single, isNot(contains('approvalStatus')));
-      expect(repo.businessInfoBodies.single, isNot(contains('status')));
-      expect(repo.businessInfoBodies.single, isNot(contains('verificationRequired')));
+      expect(repo.businessInfoBodies.single, <String, dynamic>{
+        'businessName': 'Shafique QA Provider Store',
+        'legalName': 'Shafique QA LLC',
+        'taxId': 'SHAFIQUE-QA-2026',
+        'businessCategoryId': 'category-1',
+        'email': 'shafiquecbl@gmail.com',
+        'phone': '+15550109237',
+        'businessAddress': '12 Test Market Street, Lahore',
+        'fulfillmentMethods': <String>['PICKUP', 'DELIVERY'],
+      });
       expect(updatedBusinessInfo?.legalName, 'Shafique QA LLC Updated');
     });
   });

@@ -147,13 +147,16 @@ void main() {
     );
     expect(find.text('provider_signup_account_info'), findsOneWidget);
     expect(find.text('create_provider_account'), findsOneWidget);
-    expect(find.text('provider_user_name'), findsOneWidget);
+    expect(find.text('first_name'), findsOneWidget);
+    expect(find.text('last_name'), findsOneWidget);
+    expect(find.text('provider_user_name'), findsNothing);
     expect(find.text('contact_number'), findsOneWidget);
 
-    await _enterTextField(tester, 0, 'Global Logistics');
-    await _enterTextField(tester, 1, 'provider@example.com');
-    await _enterTextField(tester, 2, '+15551234567');
-    await _enterTextField(tester, 3, 'password123');
+    await _enterTextField(tester, 0, 'Shafique');
+    await _enterTextField(tester, 1, 'Khan');
+    await _enterTextField(tester, 2, 'provider@example.com');
+    await _enterTextField(tester, 3, '+15551234567');
+    await _enterTextField(tester, 4, 'password123');
     await _tapText(tester, 'continue_to_step_2');
     expect(find.byKey(const ValueKey<String>('signup_progress')), findsOneWidget);
     expect(find.text('business_information'), findsOneWidget);
@@ -171,11 +174,13 @@ void main() {
     expect(find.text('how_will_you_fulfill_orders'), findsOneWidget);
     expect(find.text('pickup_only'), findsOneWidget);
     expect(find.text('delivery_only'), findsOneWidget);
-    expect(find.text('automatic_order_acceptance'), findsOneWidget);
+    expect(find.text('automatic_order_acceptance'), findsNothing);
 
     await _tapText(tester, 'both_methods');
     await _tapText(tester, 'create_account');
     expect(authService.registerRequests, hasLength(1));
+    expect(authService.registerRequests.single.firstName, 'Shafique');
+    expect(authService.registerRequests.single.lastName, 'Khan');
     expect(authService.registerRequests.single.email, 'provider@example.com');
     expect(authService.registerRequests.single.businessName, 'Global Logistics Solutions');
     expect(authService.registerRequests.single.businessCategoryId, 'category-1');
@@ -189,10 +194,11 @@ void main() {
     final _RecordingAuthService authService = _RecordingAuthService(registerSession: null);
     await _pumpAuthScreen(tester, const RegisterScreen(), authService: authService);
 
-    await _enterTextField(tester, 0, 'Global Logistics');
-    await _enterTextField(tester, 1, 'provider@example.com');
-    await _enterTextField(tester, 2, '+15551234567');
-    await _enterTextField(tester, 3, 'password123');
+    await _enterTextField(tester, 0, 'Shafique');
+    await _enterTextField(tester, 1, 'Khan');
+    await _enterTextField(tester, 2, 'provider@example.com');
+    await _enterTextField(tester, 3, '+15551234567');
+    await _enterTextField(tester, 4, 'password123');
     await _tapText(tester, 'continue_to_step_2');
     await _enterTextField(tester, 0, 'Global Logistics Solutions');
     await _enterTextField(tester, 1, 'TAX-123');
@@ -215,10 +221,11 @@ void main() {
   testWidgets('provider sign up back button returns to previous step', (WidgetTester tester) async {
     await _pumpAuthScreen(tester, const RegisterScreen());
 
-    await _enterTextField(tester, 0, 'Global Logistics');
-    await _enterTextField(tester, 1, 'provider@example.com');
-    await _enterTextField(tester, 2, '+15551234567');
-    await _enterTextField(tester, 3, 'password123');
+    await _enterTextField(tester, 0, 'Shafique');
+    await _enterTextField(tester, 1, 'Khan');
+    await _enterTextField(tester, 2, 'provider@example.com');
+    await _enterTextField(tester, 3, '+15551234567');
+    await _enterTextField(tester, 4, 'password123');
     await _tapText(tester, 'continue_to_step_2');
     expect(find.text('business_details'), findsOneWidget);
 

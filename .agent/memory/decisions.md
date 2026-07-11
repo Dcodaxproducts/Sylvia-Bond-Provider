@@ -708,3 +708,59 @@
 **Decision:** Keep app-side support-thread normalization and preferred-thread reuse as the production behavior. Do not try to delete or mutate historical duplicate support threads from the client.
 
 **Rationale:** Duplicate support threads are backend history, not current client behavior. The provider app can present one clean Support Chat row and preserve the active conversation without risky client-side cleanup.
+
+## 2026-07-10 — Category Dropdowns Use Base Routes With Lookup Query
+
+**Context:** Backend removed `/api/v1/provider-business-categories/lookup` and `/api/v1/gift-categories/lookup`. Dropdown responses now come from each base category route with `lookup=true`; provider inventory lookup remains a separate supported route.
+
+**Decision:** `CategoryRepoImpl` calls `Endpoints.providerBusinessCategories`, and `BusinessCategoryQueryModel` defaults to `lookup=true`. `ItemsRepoImpl` calls `Endpoints.giftCategories`, while `ItemsServiceImpl` sends `lookup=true`. Remove only the obsolete category lookup endpoint constants and keep `Endpoints.providerInventoryLookup` unchanged.
+
+**Rationale:** The request shape now matches the live Swagger contract without moving query serialization into repositories or disturbing the valid inventory lookup API.
+
+## 2026-07-10 — Gift Category Provider Access Is A Backend Blocker
+
+**Context:** Live verification used a fresh approved-provider session. `GET /api/v1/provider-business-categories?lookup=true` returned HTTP 200, but `GET /api/v1/gift-categories?lookup=true` returned HTTP 403 with `ForbiddenException` and "Your role does not have access to this action".
+
+**Decision:** Keep Items wired to the real gift-category base route and show its real empty/error state. Do not substitute provider business category IDs, restore dummy categories, or hardcode a gift category ID. Treat Add/Edit Item category selection as blocked until backend grants `PROVIDER` access or exposes a provider-safe gift-category lookup.
+
+**Rationale:** Provider business categories and gift categories are different resources. Inventory create/update requires a valid gift `categoryId`, so a client-side fallback would submit invalid or misleading data.
+
+## 2026-07-10 — Provider Registration Uses Required Personal Name Fields
+
+**Context:** Updated Swagger requires `firstName` and `lastName` for provider registration and no longer accepts the legacy `name` or `autoAcceptOrders` fields.
+
+**Decision:** Make `firstName` and `lastName` required in `RegisterRequestModel`, remove `name` and `autoAcceptOrders` from the model and serialized request, split the signup account field into first/last name inputs, and remove automatic order acceptance from onboarding step 3.
+
+**Rationale:** Required constructor fields prevent incomplete registration requests at compile time. Removing the unsupported control keeps visible onboarding actions aligned with fields the backend can persist.
+
+## 2026-07-10 — Business Info Edits Only Current PATCH Fields
+
+**Context:** Updated Swagger removed `serviceArea`, `headquarters`, `website`, `storeAddress`, `businessHours`, and `autoAcceptOrders` from `UpdateProviderBusinessInfoDto`.
+
+**Decision:** Restrict `BusinessInfoRequestModel` and `BusinessInfoForm` to `businessName`, `legalName`, `taxId`, `businessCategoryId`, `email`, `phone`, `businessAddress`, and `fulfillmentMethods`. Remove the unsupported editable sections and their dead presentation widgets. Keep `BusinessInfoModel.fromJson` tolerant of legacy response fields.
+
+**Rationale:** Providers must not see controls the backend cannot save. Tolerant response parsing protects compatibility while the request boundary remains exact and compile-time constrained.
+
+## 2026-07-10 — Provider Documents Own A Separate API Feature
+
+**Context:** Swagger added provider document definitions, provider submission status, submit, and re-upload endpoints under `/api/v1/provider/documents`.
+
+**Decision:** Add `features/documents` with `DocumentsController -> DocumentsService -> DocumentsRepo -> ApiClient`. Keep document definitions and provider submissions as focused models, use an enhanced `DocumentStatus` enum, and keep `SubmitDocumentRequestModel` for the two-field submit DTO. Do not create a single-field update request wrapper; `DocumentsServiceImpl` serializes `fileUrl` before passing a map to the repository. Register the binding lazily without auto-loading.
+
+**Rationale:** Documents are not Settings data. Separate ownership preserves architecture boundaries, avoids unrelated API calls when Settings opens, and keeps the one-field update path simple while repositories remain map-only.
+
+## 2026-07-10 - Provider Documents Reuse Shared Upload Architecture
+
+**Context:** Provider documents require PDF, DOC, DOCX, JPEG, and PNG selection, while the existing shared upload picker only selected images for profile and inventory flows.
+
+**Decision:** Keep file selection inside `UploadPicker`. Use `ImagePicker` for image folders and `FilePicker` for `UploadFolder.providerDocuments`. Let `UploadFolder` own picker mode, allowed extensions, labels, and failure/limit keys. Non-image files render a document preview with file name and content type. Keep `UploadsController -> UploadsService -> UploadsRepo` and the existing presigned URL, raw-byte upload, and completion flow unchanged.
+
+**Rationale:** Picker APIs and file handles are presentation concerns. Folder metadata avoids feature-specific conditionals across widgets, preserves the const/plain controller boundary, and lets documents reuse the proven upload pipeline without regressing profile or inventory image uploads.
+
+## 2026-07-10 - Provider Documents Load Only From Their Route
+
+**Context:** Settings must remain a navigation hub and must not trigger APIs for every destination. Provider document definitions and submissions are independent reads, while new-account `/my` responses may be empty before the first submission.
+
+**Decision:** Add a Settings `documents` tile that only pushes `DocumentsScreen`. `DocumentsController` remains lazily registered and does not auto-load. `DocumentsScreen` starts definitions and provider-submission reads together on route entry. The controller merges definitions with submissions so unsubmitted requirements remain visible after a first upload. Cards and the static upload sheet call the feature controller directly; Settings owns no document state or API calls.
+
+**Rationale:** Route-owned loading avoids unrelated Settings traffic, preserves feature boundaries, and keeps the document checklist complete for new providers throughout submit and re-upload transitions.

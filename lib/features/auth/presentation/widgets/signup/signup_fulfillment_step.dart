@@ -53,45 +53,6 @@ class SignupFulfillmentStep extends StatelessWidget {
             );
           },
         ),
-        SizedBox(height: 14.sp),
-        ValueListenableBuilder<bool>(
-          valueListenable: formState.automaticAcceptance,
-          builder: (BuildContext context, bool enabled, Widget? child) {
-            return Container(
-              width: double.infinity,
-              padding: AppPadding.p16,
-              decoration: ShapeDecoration(
-                color: context.theme.cardColor,
-                shape: AppRadius.r16Shape.copyWith(side: BorderSide(color: context.theme.dividerColor)),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'automatic_order_acceptance'.tr,
-                          style: context.font16.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        SizedBox(height: 8.sp),
-                        Text(
-                          'automatic_order_acceptance_subtitle'.tr,
-                          style: context.font14.copyWith(color: context.theme.hintColor),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: enabled,
-                    onChanged: (bool value) => formState.automaticAcceptance.value = value,
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
       ],
     );
   }

@@ -459,24 +459,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final Finder settingsScroll = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey<String>('settings_item_earnings')),
-      320,
-      scrollable: settingsScroll,
-    );
-    await tester.tap(find.byKey(const ValueKey<String>('settings_item_earnings')));
+    final Finder earningsItem = find.byKey(const ValueKey<String>('settings_item_earnings'));
+    await Scrollable.ensureVisible(tester.element(earningsItem), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(earningsItem);
     await tester.pumpAndSettle();
     expect(find.byType(EarningsScreen), findsOneWidget);
 
     await tester.tap(find.byIcon(Iconsax.arrow_left_2).first);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey<String>('settings_item_payout_methods')),
-      320,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.byKey(const ValueKey<String>('settings_item_payout_methods')));
+    final Finder payoutMethodsItem = find.byKey(const ValueKey<String>('settings_item_payout_methods'));
+    await Scrollable.ensureVisible(tester.element(payoutMethodsItem), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(payoutMethodsItem);
     await tester.pumpAndSettle();
     expect(find.byType(PayoutMethodsScreen), findsOneWidget);
     expect(tester.takeException(), isNull);

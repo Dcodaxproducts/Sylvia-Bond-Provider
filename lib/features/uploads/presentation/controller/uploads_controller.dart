@@ -63,7 +63,7 @@ class UploadsController extends GetxController implements GetxService {
 
     final UploadResultModel? result = await uploadsService.uploadFile(file);
     final UploadPickerItemModel completedItem = result == null
-        ? uploadingItem.copyWith(status: UploadPickerItemStatus.failed, errorKey: 'media_upload_failed')
+        ? uploadingItem.copyWith(status: UploadPickerItemStatus.failed, errorKey: file.folder.failureKey)
         : uploadingItem.copyWith(status: UploadPickerItemStatus.uploaded, publicUrl: result.publicUrl);
     _replacePickerItem(pickerId, completedItem);
     update();

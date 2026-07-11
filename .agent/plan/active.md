@@ -58,7 +58,7 @@
 
 ## Provider API Contract Refresh
 **Started:** 2026-07-09
-**Status:** Planned
+**Status:** Complete
 **Scope:** Align the app with backend Swagger updates: category lookup route migration, provider register DTO changes, business-info PATCH field removals, and new provider documents APIs.
 
 ### Steps
@@ -66,14 +66,14 @@
 - [x] Identify affected endpoints, DTOs, screens, feature layers, and tests.
 - [x] Create detailed implementation plan.
 - [x] Create simple-first execution checklist.
-- [ ] Phase 1: Category lookup route migration.
-- [ ] Phase 2: Live access check for gift categories.
-- [ ] Phase 3: Provider register DTO refresh.
-- [ ] Phase 4: Business Info PATCH cleanup.
-- [ ] Phase 5: Provider Documents API layer.
-- [ ] Phase 6: Document upload support.
-- [ ] Phase 7: Provider Documents UI and Settings route.
-- [ ] Phase 8: Docs, handoff, full verification.
+- [x] Phase 1: Category lookup route migration.
+- [x] Phase 2: Live access check for gift categories — blocked by provider-role HTTP 403.
+- [x] Phase 3: Provider register DTO refresh.
+- [x] Phase 4: Business Info PATCH cleanup.
+- [x] Phase 5: Provider Documents API layer.
+- [x] Phase 6: Document upload support.
+- [x] Phase 7: Provider Documents UI and Settings route.
+- [x] Phase 8: Docs, handoff, full verification.
 
 ### Notes
 - Plan: `docs/superpowers/plans/2026-07-09-provider-api-contract-refresh.md`.
@@ -84,3 +84,4 @@
 - Provider register now requires `firstName` and `lastName`; `name` and `autoAcceptOrders` are no longer in the DTO.
 - Business Info PATCH no longer accepts `serviceArea`, `headquarters`, `website`, `storeAddress`, `businessHours`, or `autoAcceptOrders`.
 - New documents feature should own provider document APIs; Settings should only route to it.
+- All eight implementation phases are complete. Provider gift-category lookup remains an external backend RBAC blocker.

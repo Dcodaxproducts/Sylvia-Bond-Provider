@@ -6,9 +6,9 @@ class SignupFormState {
   final GlobalKey<FormState> businessFormKey = GlobalKey<FormState>();
 
   final ValueNotifier<String> selectedFulfillment = ValueNotifier<String>('delivery_only');
-  final ValueNotifier<bool> automaticAcceptance = ValueNotifier<bool>(true);
 
-  final TextEditingController userNameController = TextEditingController();
+  final TextEditingController firstNameController = TextEditingController();
+  final TextEditingController lastNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController contactNumberController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -28,21 +28,21 @@ class SignupFormState {
     return RegisterRequestModel(
       email: emailController.text.trim(),
       password: passwordController.text,
+      firstName: firstNameController.text.trim(),
+      lastName: lastNameController.text.trim(),
       businessName: businessNameController.text.trim(),
       businessCategoryId: businessCategoryId,
       businessAddress: businessAddressController.text.trim(),
-      name: userNameController.text.trim(),
       phone: contactNumberController.text.trim(),
       taxId: taxIdController.text.trim(),
       fulfillmentMethods: _fulfillmentMethods,
-      autoAcceptOrders: automaticAcceptance.value,
     );
   }
 
   void dispose() {
     selectedFulfillment.dispose();
-    automaticAcceptance.dispose();
-    userNameController.dispose();
+    firstNameController.dispose();
+    lastNameController.dispose();
     emailController.dispose();
     contactNumberController.dispose();
     passwordController.dispose();

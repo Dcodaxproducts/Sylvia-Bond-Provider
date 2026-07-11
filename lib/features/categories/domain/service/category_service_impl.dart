@@ -14,7 +14,7 @@ class CategoryServiceImpl implements CategoryService {
 
   @override
   Future<List<BusinessCategoryModel>> getBusinessCategories({
-    BusinessCategoryQueryModel query = const BusinessCategoryQueryModel(limit: 20, isActive: true),
+    BusinessCategoryQueryModel query = const BusinessCategoryQueryModel(),
   }) async {
     final ApiResult<Response> result = await categoryRepo.getBusinessCategories(query.toQueryParams());
     if (result case Success(data: final Response response)) {

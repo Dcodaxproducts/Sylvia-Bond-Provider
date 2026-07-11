@@ -3,6 +3,7 @@ import 'package:sylvia_bond_provider/features/auth/presentation/view/login.dart'
 import 'package:sylvia_bond_provider/features/business_info/presentation/view/business_info_screen.dart';
 import 'package:sylvia_bond_provider/features/chat/presentation/view/chat_threads_screen.dart';
 import 'package:sylvia_bond_provider/features/dashboard/presentation/widgets/navigation/dashboard_bottom_nav_metrics.dart';
+import 'package:sylvia_bond_provider/features/documents/presentation/view/documents_screen.dart';
 import 'package:sylvia_bond_provider/features/history/presentation/view/order_history_performance_screen.dart';
 import 'package:sylvia_bond_provider/features/history/presentation/view/performance_analytics_screen.dart';
 import 'package:sylvia_bond_provider/features/notifications/presentation/view/notification_preferences_screen.dart';
@@ -87,6 +88,9 @@ class SettingsScreen extends StatelessWidget {
         break;
       case 'business_information':
         AppNav.push(const BusinessInfoScreen());
+        break;
+      case 'documents':
+        AppNav.push(const DocumentsScreen());
         break;
       case 'order_history':
         AppNav.push(const OrderHistoryPerformanceScreen());

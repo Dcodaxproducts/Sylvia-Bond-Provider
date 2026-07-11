@@ -13,16 +13,16 @@ import 'package:sylvia_bond_provider/features/categories/presentation/controller
 
 void main() {
   group('category API integration', () {
-    test('repo calls provider business category lookup with query params only', () async {
+    test('repo calls provider business category base route with lookup query', () async {
       final _RecordingApiClient apiClient = _RecordingApiClient(
         getResult: Success<Response>(Response('{"success":true,"data":[]}', 200)),
       );
       final CategoryRepo repo = CategoryRepoImpl(apiClient: apiClient);
 
-      await repo.getBusinessCategories(<String, String>{'limit': '20', 'isActive': 'true'});
+      await repo.getBusinessCategories(<String, String>{'lookup': 'true'});
 
-      expect(apiClient.lastGetUrl, Endpoints.providerBusinessCategoriesLookup);
-      expect(apiClient.lastQueryParams, <String, String>{'limit': '20', 'isActive': 'true'});
+      expect(apiClient.lastGetUrl, Endpoints.providerBusinessCategories);
+      expect(apiClient.lastQueryParams, <String, String>{'lookup': 'true'});
     });
 
     test('service parses provider business category lookup response', () async {
@@ -50,11 +50,9 @@ void main() {
       );
       final CategoryServiceImpl service = CategoryServiceImpl(categoryRepo: categoryRepo);
 
-      final List<BusinessCategoryModel> categories = await service.getBusinessCategories(
-        query: const BusinessCategoryQueryModel(limit: 20, isActive: true),
-      );
+      final List<BusinessCategoryModel> categories = await service.getBusinessCategories();
 
-      expect(categoryRepo.queries.single, <String, String>{'limit': '20', 'isActive': 'true'});
+      expect(categoryRepo.queries.single, <String, String>{'lookup': 'true'});
       expect(categories.single.id, 'category-1');
       expect(categories.single.name, 'Gift Supplier');
       expect(categories.single.slug, 'gift-supplier');

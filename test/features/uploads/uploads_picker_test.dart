@@ -27,6 +27,8 @@ void main() {
       'lib/features/uploads/data/enum/upload_picker_item_status.dart',
       'lib/features/uploads/data/model/upload_picker_item_model.dart',
       'lib/features/uploads/presentation/widgets/upload_picker.dart',
+      'lib/features/uploads/presentation/widgets/upload_picker_add_button.dart',
+      'lib/features/uploads/presentation/widgets/upload_picker_preview.dart',
     ];
 
     for (final String path in expectedFiles) {
@@ -39,12 +41,20 @@ void main() {
     final String pickerSource = File(
       'lib/features/uploads/presentation/widgets/upload_picker.dart',
     ).readAsStringSync();
+    final String previewSource = File(
+      'lib/features/uploads/presentation/widgets/upload_picker_preview.dart',
+    ).readAsStringSync();
 
     expect(controllerSource, isNot(contains('ImagePicker')));
     expect(controllerSource, isNot(contains('XFile')));
+    expect(controllerSource, isNot(contains('FilePicker')));
+    expect(controllerSource, isNot(contains('PlatformFile')));
     expect(pickerSource, contains('ImagePicker'));
+    expect(pickerSource, contains('FilePicker'));
     expect(pickerSource, contains('GetBuilder<UploadsController>'));
     expect(pickerSource, contains('ValueNotifier'));
+    expect(previewSource, contains('item.isImage'));
+    expect(previewSource, contains('Iconsax.document_text'));
   });
 
   test('controller manages selected upload items and emitted urls', () async {
@@ -239,6 +249,62 @@ void main() {
     final double scaffoldWidth = tester.getSize(find.byType(Scaffold)).width;
 
     expect(pickerWidth, scaffoldWidth - 48);
+  });
+
+  testWidgets('document upload picker renders file metadata and document preview', (
+    WidgetTester tester,
+  ) async {
+    final _FakeUploadsService service = _FakeUploadsService(
+      results: <String, UploadResultModel?>{
+        'license.pdf': const UploadResultModel(
+          id: 'upload-document-1',
+          publicUrl: 'https://cdn.example.com/provider-documents/license.pdf',
+        ),
+      },
+    );
+    final List<List<String>> emittedUrls = <List<String>>[];
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (BuildContext context, Widget? child) {
+          return GetMaterialApp(
+            initialBinding: BindingsBuilder(() {
+              Get.lazyPut<UploadsController>(() => UploadsController(uploadsService: service));
+            }),
+            home: Scaffold(
+              body: UploadPicker(
+                pickerId: 'provider_documents',
+                folder: UploadFolder.providerDocuments,
+                titleKey: 'provider_documents',
+                maxFiles: 1,
+                onChanged: emittedUrls.add,
+                pickFile: () async => const UploadFileModel(
+                  folder: UploadFolder.providerDocuments,
+                  fileName: 'license.pdf',
+                  contentType: 'application/pdf',
+                  bytes: <int>[37, 80, 68, 70],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('add_document'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('upload_picker_add_provider_documents')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('license.pdf'), findsOneWidget);
+    expect(find.text('application/pdf'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('upload_picker_document_icon_provider_documents-0-license.pdf')),
+      findsOneWidget,
+    );
+    expect(emittedUrls.single, <String>['https://cdn.example.com/provider-documents/license.pdf']);
+    expect(tester.takeException(), isNull);
   });
 }
 

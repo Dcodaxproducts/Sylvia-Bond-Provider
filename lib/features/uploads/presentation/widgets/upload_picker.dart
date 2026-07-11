@@ -1,9 +1,10 @@
-import 'dart:typed_data';
-
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sylvia_bond_provider/features/uploads/data/enum/upload_folder.dart';
 import 'package:sylvia_bond_provider/features/uploads/data/model/models.dart';
 import 'package:sylvia_bond_provider/features/uploads/presentation/controller/uploads_controller.dart';
+import 'package:sylvia_bond_provider/features/uploads/presentation/widgets/upload_picker_add_button.dart';
+import 'package:sylvia_bond_provider/features/uploads/presentation/widgets/upload_picker_preview.dart';
 import 'package:sylvia_bond_provider/imports.dart';
 
 typedef UploadPickerFilePicker = Future<UploadFileModel?> Function();
@@ -74,9 +75,10 @@ class _UploadPickerState extends State<UploadPicker> {
                 runSpacing: 10.sp,
                 children: <Widget>[
                   for (final UploadPickerItemModel item in items)
-                    _UploadPickerPreview(item: item, onRemove: () => _removeItem(controller, item.id)),
-                  _UploadPickerAddButton(
+                    UploadPickerPreview(item: item, onRemove: () => _removeItem(controller, item.id)),
+                  UploadPickerAddButton(
                     pickerId: widget.pickerId,
+                    labelKey: widget.folder.addLabelKey,
                     enabled: canAdd,
                     isPicking: _isPicking,
                     onTap: () => _pickAndUpload(controller),
@@ -86,7 +88,7 @@ class _UploadPickerState extends State<UploadPicker> {
               if (!canAdd) ...<Widget>[
                 SizedBox(height: 8.sp),
                 Text(
-                  'media_limit_reached'.tr,
+                  widget.folder.limitReachedKey.tr,
                   style: context.font12.copyWith(color: context.theme.hintColor),
                 ),
               ],
@@ -103,12 +105,37 @@ class _UploadPickerState extends State<UploadPicker> {
     }
 
     _isPicking.value = true;
-    final UploadFileModel? file = widget.pickFile == null ? await _pickImageFile() : await widget.pickFile!();
+    final UploadFileModel? file = widget.pickFile == null ? await _pickFile() : await widget.pickFile!();
     _isPicking.value = false;
     if (file == null) return;
 
     await controller.addPickedFile(pickerId: widget.pickerId, maxFiles: widget.maxFiles, file: file);
     widget.onChanged?.call(controller.uploadedUrlsFor(widget.pickerId));
+  }
+
+  Future<UploadFileModel?> _pickFile() async {
+    return widget.folder.usesDocumentPicker ? await _pickDocumentFile() : await _pickImageFile();
+  }
+
+  Future<UploadFileModel?> _pickDocumentFile() async {
+    final FilePickerResult? result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: widget.folder.allowedExtensions,
+      allowMultiple: false,
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return null;
+
+    final PlatformFile file = result.files.single;
+    final List<int>? bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) return null;
+
+    return UploadFileModel(
+      folder: widget.folder,
+      fileName: file.name,
+      contentType: _documentContentTypeFor(file.name),
+      bytes: bytes,
+    );
   }
 
   Future<UploadFileModel?> _pickImageFile() async {
@@ -149,145 +176,16 @@ class _UploadPickerState extends State<UploadPicker> {
     if (fileName.endsWith('.webp')) return 'image/webp';
     return 'image/jpeg';
   }
-}
 
-class _UploadPickerAddButton extends StatelessWidget {
-  final String pickerId;
-  final bool enabled;
-  final ValueNotifier<bool> isPicking;
-  final VoidCallback onTap;
-
-  const _UploadPickerAddButton({
-    required this.pickerId,
-    required this.enabled,
-    required this.isPicking,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: isPicking,
-      builder: (BuildContext context, bool picking, Widget? child) {
-        return InkWell(
-          key: ValueKey<String>('upload_picker_add_$pickerId'),
-          borderRadius: AppRadius.r12,
-          onTap: enabled && !picking ? onTap : null,
-          child: Container(
-            width: 96.sp,
-            height: 96.sp,
-            decoration: BoxDecoration(
-              color: context.theme.scaffoldBackgroundColor,
-              borderRadius: AppRadius.r12,
-              border: Border.all(color: context.theme.dividerColor),
-            ),
-            child: picking
-                ? const Loading(size: 20)
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        Iconsax.add,
-                        size: 22.sp,
-                        color: enabled ? AppColors.primary : context.theme.hintColor,
-                      ),
-                      SizedBox(height: 6.sp),
-                      Text(
-                        'add_media'.tr,
-                        style: context.font12.copyWith(
-                          color: enabled ? AppColors.primary : context.theme.hintColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _UploadPickerPreview extends StatelessWidget {
-  final UploadPickerItemModel item;
-  final VoidCallback onRemove;
-
-  const _UploadPickerPreview({required this.item, required this.onRemove});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: ValueKey<String>('upload_picker_item_${item.id}'),
-      width: 112.sp,
-      padding: EdgeInsets.all(8.sp),
-      decoration: BoxDecoration(
-        color: context.theme.scaffoldBackgroundColor,
-        borderRadius: AppRadius.r12,
-        border: Border.all(
-          color: item.isFailed ? context.theme.colorScheme.error : context.theme.dividerColor,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Stack(
-            children: <Widget>[
-              ClipRRect(
-                borderRadius: AppRadius.r8,
-                child: Image.memory(
-                  Uint8List.fromList(item.bytes),
-                  width: 96.sp,
-                  height: 70.sp,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => AppImageError(width: 96.sp, height: 70.sp),
-                ),
-              ),
-              PositionedDirectional(
-                top: 4.sp,
-                end: 4.sp,
-                child: InkWell(
-                  key: ValueKey<String>('upload_picker_remove_${item.id}'),
-                  borderRadius: AppRadius.r100,
-                  onTap: onRemove,
-                  child: Container(
-                    width: 24.sp,
-                    height: 24.sp,
-                    decoration: BoxDecoration(color: context.theme.cardColor, shape: BoxShape.circle),
-                    child: Icon(Iconsax.close_circle, size: 16.sp, color: context.theme.hintColor),
-                  ),
-                ),
-              ),
-              if (item.isUploading)
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      borderRadius: AppRadius.r8,
-                    ),
-                    child: const Center(child: Loading(size: 18, color: Colors.white)),
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: 6.sp),
-          Text(
-            item.fileName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.font12.copyWith(fontWeight: FontWeight.w500),
-          ),
-          if (item.isFailed) ...<Widget>[
-            SizedBox(height: 2.sp),
-            Text(
-              item.errorKey.tr,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: context.font10.copyWith(color: context.theme.colorScheme.error),
-            ),
-          ],
-        ],
-      ),
-    );
+  String _documentContentTypeFor(String fileName) {
+    final String normalizedName = fileName.toLowerCase();
+    if (normalizedName.endsWith('.pdf')) return 'application/pdf';
+    if (normalizedName.endsWith('.doc')) return 'application/msword';
+    if (normalizedName.endsWith('.docx')) {
+      return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    }
+    if (normalizedName.endsWith('.png')) return 'image/png';
+    if (normalizedName.endsWith('.jpg') || normalizedName.endsWith('.jpeg')) return 'image/jpeg';
+    return 'application/octet-stream';
   }
 }

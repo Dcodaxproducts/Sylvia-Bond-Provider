@@ -12,5 +12,5 @@ class CategoryRepoImpl implements CategoryRepo {
 
   @override
   Future<ApiResult<Response>> getBusinessCategories(Map<String, String> queryParams) async =>
-      await apiClient.get(Endpoints.providerBusinessCategoriesLookup, queryParams: queryParams);
+      await apiClient.get(Endpoints.providerBusinessCategories, queryParams: queryParams);
 }

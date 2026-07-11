@@ -60,6 +60,10 @@ class AppColors {
   // ─── Brand colors (shared across themes, const-safe) ───────
   static const Color primary = Color(0xFF8429A5);
   static const Color secondary = Color(0xFF222222);
+  static const Color success = Color(0xFF16A34A);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color error = Color(0xFFEF4444);
+  static const Color neutral = Color(0xFF6B7280);
   static const Color transparent = Colors.transparent;
   // static const Color primaryContainer = Color(0xFFEFEDFF);
   // static const LinearGradient primaryGradient = LinearGradient(

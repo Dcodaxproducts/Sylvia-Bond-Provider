@@ -1,6 +1,6 @@
 # Settings / Business Info API
 
-Last updated: 2026-06-29
+Last updated: 2026-07-11
 
 Settings now uses live provider APIs for profile, business info, and notification preferences while keeping
 the existing local settings hub sections, contact cards, and privacy copy as app-owned UI data.
@@ -109,41 +109,23 @@ Supported body:
   "email": "ops@globallogistics.com",
   "phone": "+1 (555) 012-3456",
   "businessAddress": "123 Main Street",
-  "serviceArea": "New York, USA",
-  "headquarters": "New York, USA",
-  "website": "https://www.sylviabond.com",
-  "storeAddress": {
-    "line1": "123 Main Street",
-    "city": "New York",
-    "state": "NY",
-    "country": "US",
-    "postalCode": "10001"
-  },
-  "businessHours": [
-    {
-      "day": "MONDAY",
-      "isOpen": true,
-      "openTime": "09:00",
-      "closeTime": "18:00"
-    }
-  ],
-  "fulfillmentMethods": ["PICKUP", "DELIVERY"],
-  "autoAcceptOrders": false
+  "fulfillmentMethods": ["PICKUP", "DELIVERY"]
 }
 ```
 
-`approvalStatus`, `status`, and `verificationRequired` are read-only app fields. They are parsed when present but are not included in update request models.
+The current PATCH DTO does not accept `serviceArea`, `headquarters`, `website`, `storeAddress`,
+`businessHours`, or `autoAcceptOrders`. `approvalStatus`, `status`, and `verificationRequired` are also
+read-only app fields. Legacy response fields remain tolerated when present but are never serialized by the
+update request model.
 
 ## Current Business Info UI
 
-`BusinessInfoScreen` is a pushed route owned by `features/business_info`. It now renders a full provider profile form:
+`BusinessInfoScreen` is a pushed route owned by `features/business_info`. It renders only fields supported
+by the current PATCH contract:
 
-- general profile/contact fields
+- business name, legal name, tax id, email, phone, and business address
 - provider business category dropdown using `CategoryController`
-- store address fields
-- weekly business hours editor
 - fulfillment method selector for current backend values `PICKUP` and `DELIVERY`
-- auto-accept toggle
 
 The save action builds `BusinessInfoRequestModel` from widget-owned form state and submits through
 `BusinessInfoController.updateBusinessInfo()`.

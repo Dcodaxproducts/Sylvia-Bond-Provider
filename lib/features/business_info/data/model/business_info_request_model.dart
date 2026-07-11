@@ -1,6 +1,3 @@
-import 'business_hour_model.dart';
-import 'store_address_model.dart';
-
 class BusinessInfoRequestModel {
   final String? businessName;
   final String? legalName;
@@ -9,13 +6,7 @@ class BusinessInfoRequestModel {
   final String? email;
   final String? phone;
   final String? businessAddress;
-  final String? serviceArea;
-  final String? headquarters;
-  final String? website;
-  final StoreAddressModel? storeAddress;
-  final List<BusinessHourModel>? businessHours;
   final List<String>? fulfillmentMethods;
-  final bool? autoAcceptOrders;
 
   const BusinessInfoRequestModel({
     this.businessName,
@@ -25,13 +16,7 @@ class BusinessInfoRequestModel {
     this.email,
     this.phone,
     this.businessAddress,
-    this.serviceArea,
-    this.headquarters,
-    this.website,
-    this.storeAddress,
-    this.businessHours,
     this.fulfillmentMethods,
-    this.autoAcceptOrders,
   });
 
   Map<String, dynamic> toJson() {
@@ -43,14 +28,7 @@ class BusinessInfoRequestModel {
       if (_hasValue(email)) 'email': email,
       if (_hasValue(phone)) 'phone': phone,
       if (_hasValue(businessAddress)) 'businessAddress': businessAddress,
-      if (_hasValue(serviceArea)) 'serviceArea': serviceArea,
-      if (_hasValue(headquarters)) 'headquarters': headquarters,
-      if (_hasValue(website)) 'website': website,
-      if (storeAddress != null && storeAddress!.toJson().isNotEmpty) 'storeAddress': storeAddress!.toJson(),
-      if (businessHours != null)
-        'businessHours': businessHours!.map((BusinessHourModel hour) => hour.toJson()).toList(),
       if (fulfillmentMethods != null) 'fulfillmentMethods': fulfillmentMethods,
-      if (autoAcceptOrders != null) 'autoAcceptOrders': autoAcceptOrders,
     };
   }
 

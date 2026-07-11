@@ -22,6 +22,10 @@ import 'package:sylvia_bond_provider/features/business_info/presentation/view/bu
 import 'package:sylvia_bond_provider/features/dashboard/data/model/dashboard_models.dart';
 import 'package:sylvia_bond_provider/features/dashboard/domain/binding/dashboard_binding.dart';
 import 'package:sylvia_bond_provider/features/dashboard/presentation/view/dashboard_screen.dart';
+import 'package:sylvia_bond_provider/features/documents/data/model/models.dart';
+import 'package:sylvia_bond_provider/features/documents/domain/service/documents_service.dart';
+import 'package:sylvia_bond_provider/features/documents/presentation/controller/documents_controller.dart';
+import 'package:sylvia_bond_provider/features/documents/presentation/view/documents_screen.dart';
 import 'package:sylvia_bond_provider/features/home/data/model/models.dart';
 import 'package:sylvia_bond_provider/features/home/domain/service/home_service.dart';
 import 'package:sylvia_bond_provider/features/home/presentation/controller/home_controller.dart';
@@ -49,6 +53,7 @@ import 'package:sylvia_bond_provider/features/uploads/presentation/controller/up
 void main() {
   final TestWidgetsFlutterBinding binding = TestWidgetsFlutterBinding.ensureInitialized();
   late _RecordingAuthService authService;
+  late _RecordingDocumentsService documentsService;
 
   setUp(() {
     binding.window.physicalSizeTestValue = const Size(375, 812);
@@ -56,10 +61,12 @@ void main() {
     Get.reset();
     Get.testMode = true;
     authService = _RecordingAuthService();
+    documentsService = _RecordingDocumentsService();
     Get.lazyPut<ApiClient>(() => _FailingApiClient());
     Get.put<AuthController>(AuthController(authService: authService));
     Get.put<ProfileController>(ProfileController(profileService: const _FakeProfileService()));
     Get.put<UploadsController>(UploadsController(uploadsService: const _FakeUploadsService()));
+    Get.put<DocumentsController>(DocumentsController(documentsService: documentsService));
     BusinessInfoBinding().dependencies();
     NotificationsBinding().dependencies();
     SettingsBinding().dependencies();
@@ -91,6 +98,7 @@ void main() {
       'lib/features/profile/presentation/controller/profile_controller.dart',
       'lib/features/business_info/presentation/view/business_info_screen.dart',
       'lib/features/notifications/presentation/view/notification_preferences_screen.dart',
+      'lib/features/documents/presentation/view/documents_screen.dart',
     ];
 
     for (final String path in expectedFiles) {
@@ -126,6 +134,39 @@ void main() {
         .toList(growable: false);
     expect(supportIds, containsAllInOrder(<String>['ratings', 'chat']));
     expect(supportIds, isNot(contains('ratings_chat')));
+    final List<String> accountIds = controller.sections
+        .firstWhere((section) => section.titleKey == 'account')
+        .items
+        .map((item) => item.id)
+        .toList(growable: false);
+    expect(accountIds, containsAllInOrder(<String>['profile', 'business_information', 'documents']));
+  });
+
+  testWidgets('documents stay lazy until the settings row opens the feature', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (BuildContext context, Widget? child) {
+          return ToastificationWrapper(
+            child: GetMaterialApp(initialBinding: SettingsBinding(), home: const SettingsScreen()),
+          );
+        },
+      ),
+    );
+    await tester.pump();
+
+    expect(documentsService.definitionsLoadCount, 0);
+    expect(documentsService.myDocumentsLoadCount, 0);
+
+    final Finder documentsItem = find.byKey(const ValueKey<String>('settings_item_documents'));
+    await tester.scrollUntilVisible(documentsItem, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(documentsItem);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DocumentsScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('provider_documents_screen')), findsOneWidget);
+    expect(documentsService.definitionsLoadCount, 1);
+    expect(documentsService.myDocumentsLoadCount, 1);
   });
 
   testWidgets('settings screen matches profile hub structure and pushes main routes', (
@@ -482,6 +523,30 @@ class _FakeUploadsService implements UploadsService {
   @override
   Future<UploadResultModel?> uploadFile(UploadFileModel file) async =>
       const UploadResultModel(id: 'upload-1', publicUrl: 'https://cdn.example.com/avatar.png');
+}
+
+class _RecordingDocumentsService implements DocumentsService {
+  int definitionsLoadCount = 0;
+  int myDocumentsLoadCount = 0;
+
+  @override
+  Future<List<DocumentModel>> getDocumentDefinitions() async {
+    definitionsLoadCount++;
+    return const <DocumentModel>[];
+  }
+
+  @override
+  Future<List<DocumentModel>> getMyDocuments() async {
+    myDocumentsLoadCount++;
+    return const <DocumentModel>[];
+  }
+
+  @override
+  Future<DocumentSubmissionModel?> submitDocument(SubmitDocumentRequestModel request) async => null;
+
+  @override
+  Future<DocumentSubmissionModel?> updateDocument({required String id, required String fileUrl}) async =>
+      null;
 }
 
 class _RecordingAuthService implements AuthService {
